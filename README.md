@@ -37,7 +37,7 @@ The profile format, the modules and the merge order are documented in odoo-nix's
 | [`resolved.project.snapshot.json`](resolved.project.snapshot.json) | The resolved configuration (`odoo-nix profile show --format json`) of odoo-nix's `standards-project` fixture under this profile. CI compares against it, so any change to a resolved value, from this repository or from odoo-nix, is a reviewed diff. Against the newest allowed odoo-nix release, CI accepts options that release adds beyond the pinned one, and fails on any value that moves or any new module that is on. |
 | [`resolved.addons.snapshot.json`](resolved.addons.snapshot.json) | The same for the `standards-addons` fixture: odoo-nix derives part of the configuration from the shape, so each shape has its own snapshot. |
 | [`scripts/check.sh`](scripts/check.sh) | The checks CI runs: `odoo-nix profile validate`; for each fixture, the snapshot comparison (with [`scripts/compare_snapshot.py`](scripts/compare_snapshot.py) for the newest release) and an offline `odoo-nix sync --write` then `--check` with this profile; then `fleet.json`, against odoo-nix's fleet schema and the rules in [`scripts/check_fleet.py`](scripts/check_fleet.py). |
-| [`flake.nix`](flake.nix) | Pins the odoo-nix the checks run against (the `v2.8.0` tag). Dependabot moves it within the major. `flake.lock` is added once that tag exists: until then the flake cannot be locked. |
+| [`flake.nix`](flake.nix) | Pins the odoo-nix the checks run against (the tag of `requires-odoo-nix`'s lower bound, `v3.3.0`), locked in `flake.lock`. Dependabot moves it within the major. |
 | [`repo-policy/`](repo-policy) | This repository's own settings and rulesets, for `odoo-nix repo apply --policy-dir repo-policy Avunu/odoo-standards-profile` (`--dry-run` first shows the changes). |
 | `assets/icons/` | Each fleet repository's icon, which all of its addons share: `<repo>.png` (256 px, committed in each addon as `static/description/icon.png`), `<repo>.svg` (the same tile, committed as `static/description/icon.svg`) and `<repo>-symbolic.svg` (the 32 px glyph in `currentColor` both are drawn from). A repository sets `src-icon = "assets/icons/<repo>.png"` in `[tool.odoo-nix.icons]`, and `odoo-nix check icons --fix` then runs `oca-gen-addon-icon --src-icon=<profile>/assets/icons/<repo>.png` for each addon without a `static/description/icon.png`. |
 | `templates/` | Template overrides that odoo-nix reads from the profile directory (`<profile>/templates/`), so they travel with each profile release. None yet: every managed file comes from odoo-nix's own templates. Only overridable templates and `[[extra-files]]` templates may live there, which is why the icons are under `assets/`. |
@@ -48,7 +48,7 @@ The profile format, the modules and the merge order are documented in odoo-nix's
 | --- | --- | --- |
 | `[org]` | empty | Avunu LLC, `mail@avu.nu`, licence `AGPL-3`, owner `Avunu`, `https://docs.avunu.net/{repo_name}/`, `https://docs.avunu.net/odoo-nix/docs/standards/` |
 | `addon-manifest` | no author, OCA's licences, no website | author `Avunu LLC`, licences `AGPL-3` and `LGPL-3`, website `https://github.com/{repo}` |
-| `ide` | off | on: VS Code with Odoo LS, ruff and prettier; Pylance and ty off. `agents`: `AGENTS.md`, `CLAUDE.md` and Claude Code's hooks, so an agent's commits and pushes run the same checks |
+| `ide` | off | on: VS Code with Odoo LS, ruff and prettier; Pylance and ty off. `agents`: `AGENTS.md`, `CLAUDE.md` and Claude Code's hooks, so an agent's commits and pushes run the same checks. `odoo-ls`: the test gate fails on Odoo LS errors and warnings in the addons; `# odools: noqa: <code>` keeps a deliberate one |
 | `commits` | off | on: conventional commits scoped by addon, plus `ci`, `deps`, `docs`, `main`, `release`, `tests`; no stacked pull requests |
 | `releases` | off | on, `series` (below) |
 | `packaging` | off | on: a whool `pyproject.toml` per addon |
@@ -78,7 +78,7 @@ In `nix/pyproject.toml`:
 ```toml
 [tool.odoo-nix]
 schema = 1
-profile = "github:Avunu/odoo-standards-profile/v1"
+profile = "github:Avunu/odoo-standards-profile/v2"
 ```
 
 odoo-nix works out the shape, the series (from `.odoo-series`) and the addons; the profile
@@ -115,7 +115,7 @@ private repository:
 ```toml
 [tool.odoo-nix]
 schema = 1
-profile = "github:Avunu/odoo-standards-profile/v1"
+profile = "github:Avunu/odoo-standards-profile/v2"
 integration-branch = "master"
 
 [tool.odoo-nix.org]
@@ -169,18 +169,22 @@ nix flake update standards-profile && nix run --no-pure-eval .#odoo-init -- --sy
 ```
 
 or, for the whole fleet, `odoo-nix repo rollout --profile-to latest --all --fleet fleet.json`.
+`latest` stays within each repository's major. Moving from `/v1` to `/v2` is
+`--profile-to github:Avunu/odoo-standards-profile/v2`, and each repository's PR must also fix
+or `# odools: noqa` its odoo-ls findings, or its test gate fails.
 
 ## Releases
 
 Releases are cut by release-please from conventional commits on `main`: tags `vX.Y.Z`, and a
-moving branch `v1` that the release workflow fast-forwards to each new tag. Repositories lock
-`v1`, so it only ever points at a release. The first release is 1.0.0.
+moving branch `v<major>` that the release workflow fast-forwards to each new tag (`v2` since
+2.0.0). Repositories lock it, so it only ever points at a release. The first release is 1.0.0.
 
 Versioning follows odoo-nix's rules for org profiles:
 
 - **MAJOR**: a change that makes `odoo-nix profile validate` or a repository's
-  `odoo-init --check` fail without an edit in that repository (a module turned on that needs
-  configuration, a stricter value). Repositories move by editing `/v1` to `/v2`.
+  `odoo-init --check` or CI's gates fail without an edit in that repository (a module turned
+  on that needs configuration or new code, a stricter value; 2.0.0's `ide.odoo-ls`).
+  Repositories move by editing `/v1` to `/v2`.
 - **MINOR**: modules turned on or parameters changed that `--sync` applies by itself.
 - **PATCH**: organisation value fixes (a URL, an e-mail address).
 
@@ -215,26 +219,26 @@ profile whose range excludes the running odoo-nix.
    `nix run --no-pure-eval .#odoo-init -- --sync --profile-path ../odoo-standards-profile`
    in that repository's checkout (and don't commit the result). `--profile-path` changes
    only where the profile is read from: the first sync still locks the `standards-profile`
-   input from `github:Avunu/odoo-standards-profile/v1`, which fails (exit 3, a 404) until
+   input from `github:Avunu/odoo-standards-profile/v2`, which fails (exit 3, a 404) until
    this repository is published. Lock it from the local clone by hand first, then put the
    node's `original` back to the GitHub URL, so the sync finds the lock it expects:
 
    ```sh
    # writes the table and the flake.nix inputs block, then exits 3 at the lock; a checkout
    # that has not opted in has no .#odoo-init of its own, so this uses odoo-nix's
-   nix run github:Avunu/odoo-nix#odoo-init -- --standards github:Avunu/odoo-standards-profile/v1 \
+   nix run github:Avunu/odoo-nix#odoo-init -- --standards github:Avunu/odoo-standards-profile/v2 \
      --profile-path ../odoo-standards-profile
    nix flake lock --override-input standards-profile \
      "git+file://$(realpath ../odoo-standards-profile)"
    node='.nodes[.nodes.root.inputs["standards-profile"]].original'
-   jq "$node = {type: \"github\", owner: \"Avunu\", repo: \"odoo-standards-profile\", ref: \"v1\"}" \
+   jq "$node = {type: \"github\", owner: \"Avunu\", repo: \"odoo-standards-profile\", ref: \"v2\"}" \
      flake.lock > flake.lock.new && mv flake.lock.new flake.lock
    nix run --no-pure-eval .#odoo-init -- --sync --profile-path ../odoo-standards-profile
    ```
 
    The lock takes the clone's committed `HEAD`; `--profile-path` reads the working tree. A
    checkout already opted in to another profile refuses `--standards` (exit 2): set
-   `profile = "github:Avunu/odoo-standards-profile/v1"` in its table instead and start at
+   `profile = "github:Avunu/odoo-standards-profile/v2"` in its table instead and start at
    the `nix flake lock` line.
 3. Open a PR with a conventional-commit title (`feat:`, `fix:`, `chore:` …). The `validate`
    check must pass.

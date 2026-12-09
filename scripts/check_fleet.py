@@ -7,7 +7,7 @@ optional `integration_branch`, `documentation` and `profile`). This adds what th
 can't say about the Avunu fleet:
 
 - no repository is listed twice (GitHub compares names case-insensitively);
-- the top-level `profile` is this repository's v1 branch;
+- the top-level `profile` is this repository's v2 branch;
 - the branches follow the release flow `series`: the integration branch is
   `integration_branch` when set, else `branches[0]`, and is one of `branches`; in an addon
   repository every branch is a series branch (`<major>.0`), each its own integration branch,
@@ -24,7 +24,7 @@ import re
 import sys
 import tomllib
 
-PROFILE = "github:Avunu/odoo-standards-profile/v1"
+PROFILE = "github:Avunu/odoo-standards-profile/v2"
 SERIES = re.compile(r"^\d+\.0$")
 SHAPES = ("project", "addons")
 

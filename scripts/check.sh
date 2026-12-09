@@ -141,7 +141,7 @@ for shape in "${shapes[@]}"; do
   fi
 
   echo "== resolved configuration of the standards-$shape fixture"
-  copy_fixture "$shape" "$work/$shape-show" "github:Avunu/odoo-standards-profile/v1"
+  copy_fixture "$shape" "$work/$shape-show" "github:Avunu/odoo-standards-profile/v2"
   status=0
   (cd "$work/$shape-show" && "${odoo_nix[@]}" profile show --format json --profile-path "$profile") \
     > "$work/resolved.$shape.json" 2> "$work/show.$shape.err" || status=$?

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "profile": "github:Avunu/odoo-standards-profile/v1",
+  "profile": "github:Avunu/odoo-standards-profile/v2",
   "repos": [
     {
       "repo": "Avunu/ai-addons",
