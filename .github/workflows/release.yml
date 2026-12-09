@@ -2,9 +2,9 @@ name: release
 
 # Releases of this profile: release-please keeps a release PR open on main; when
 # it merges, release-please tags vX.Y.Z and this workflow fast-forwards the moving branch
-# v<major> (v1) to the tag commit with a REST PATCH (force=false), as odoo-nix moves
-# release-2. Repositories lock `github:Avunu/odoo-standards-profile/v1`, so v1 only ever moves to
-# a release, and a release reaches a repository only through a reviewed
+# v<major> (v2 since 2.0.0; created at a major's first release) to the tag commit with a REST
+# PATCH (force=false), as odoo-nix moves release-2. Repositories lock
+# `github:Avunu/odoo-standards-profile/v2`, so v2 only ever moves to a release, and a release reaches a repository only through a reviewed
 # `odoo-nix repo rollout --profile-to` PR.
 #
 # The release PR is opened with GITHUB_TOKEN, which starts no workflow, so this workflow
