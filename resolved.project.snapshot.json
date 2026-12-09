@@ -73,7 +73,8 @@
     },
     "ide": {
       "enable": true,
-      "agents": true
+      "agents": true,
+      "odoo-ls": true
     },
     "tests": {
       "enable": true,
@@ -144,7 +145,11 @@
         "app-id": "AVUNU_CI_APP_ID",
         "private-key": "AVUNU_CI_PRIVATE_KEY"
       },
-      "schedules": {}
+      "schedules": {},
+      "submodule-app": {
+        "app-id": "",
+        "private-key": ""
+      }
     },
     "repo-policy": {
       "enable": true,

@@ -48,7 +48,7 @@ The profile format, the modules and the merge order are documented in odoo-nix's
 | --- | --- | --- |
 | `[org]` | empty | Avunu LLC, `mail@avu.nu`, licence `AGPL-3`, owner `Avunu`, `https://docs.avunu.net/{repo_name}/`, `https://docs.avunu.net/odoo-nix/docs/standards/` |
 | `addon-manifest` | no author, OCA's licences, no website | author `Avunu LLC`, licences `AGPL-3` and `LGPL-3`, website `https://github.com/{repo}` |
-| `ide` | off | on: VS Code with Odoo LS, ruff and prettier; Pylance and ty off. `agents`: `AGENTS.md`, `CLAUDE.md` and Claude Code's hooks, so an agent's commits and pushes run the same checks |
+| `ide` | off | on: VS Code with Odoo LS, ruff and prettier; Pylance and ty off. `agents`: `AGENTS.md`, `CLAUDE.md` and Claude Code's hooks, so an agent's commits and pushes run the same checks. `odoo-ls`: the test gate fails on Odoo LS errors and warnings in the addons; `# odools: noqa: <code>` keeps a deliberate one |
 | `commits` | off | on: conventional commits scoped by addon, plus `ci`, `deps`, `docs`, `main`, `release`, `tests`; no stacked pull requests |
 | `releases` | off | on, `series` (below) |
 | `packaging` | off | on: a whool `pyproject.toml` per addon |
