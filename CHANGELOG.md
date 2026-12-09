@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/Avunu/odoo-standards-profile/compare/v1.3.0...v2.0.0) (2026-12-09)
+
+
+### ⚠ BREAKING CHANGES
+
+* a repository's test gate fails until each odoo-ls finding in its addons is fixed or noqa'd, so moving from `/v1` to `/v2` needs that edit (Kevin and Gideon, 2026-12-09).
+
+### Features
+
+* turn on ide.odoo-ls, with odoo-nix v3.3.0 ([#21](https://github.com/Avunu/odoo-standards-profile/issues/21)) ([ddaa531](https://github.com/Avunu/odoo-standards-profile/commit/ddaa531a4e415e1dd902a57231738adf2dfd0d3b))
+
 ## [1.3.0](https://github.com/Avunu/odoo-standards-profile/compare/v1.2.0...v1.3.0) (2026-11-22)
 
 
