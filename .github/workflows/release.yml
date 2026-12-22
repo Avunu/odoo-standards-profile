@@ -1,17 +1,18 @@
 name: release
 
 # Releases of this profile: release-please keeps a release PR open on main; when
-# it merges, release-please tags vX.Y.Z and this workflow fast-forwards the moving branch
-# v<major> (v2 since 2.0.0; created at a major's first release) to the tag commit with a REST
-# PATCH (force=false), as odoo-nix moves release-2. Repositories lock
-# `github:Avunu/odoo-standards-profile/v2`, so v2 only ever moves to a release, and a release reaches a repository only through a reviewed
-# `odoo-nix repo rollout --profile-to` PR.
+# it merges, release-please tags vX.Y.Z and this workflow fast-forwards the one moving branch,
+# `release`, to the tag commit, whatever its major, with a REST PATCH (force=false), or creates
+# it when it does not exist, as odoo-nix moves its own `release`. Repositories lock
+# `github:Avunu/odoo-standards-profile/release`, so it only ever moves to a release, and a
+# release reaches a repository only through a reviewed `odoo-nix repo rollout --profile-to` PR.
+# The per-major branches of earlier releases (v1, v2) no longer move.
 #
 # The release PR is opened with GITHUB_TOKEN, which starts no workflow, so this workflow
 # dispatches validate.yml on its branch; the `validate` check then appears on the PR.
 #
 # Repository settings this needs (repo-policy/repo-settings.json): Actions may create pull
-# requests, and the v* ruleset lets GitHub Actions (integration 15368) update v*.
+# requests, and the release ruleset lets only GitHub Actions (integration 15368) move `release`.
 
 on:
   push:
@@ -30,7 +31,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       actions: write # dispatch validate.yml on the release PR
-      contents: write # tags, releases and the v<major> fast-forward
+      contents: write # tags, releases and the release branch's fast-forward
       pull-requests: write # the release PR
     steps:
       - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
@@ -49,7 +50,7 @@ jobs:
           branch="$(jq -r '.headBranchName' <<< "$PR")"
           gh workflow run validate.yml --repo "$GITHUB_REPOSITORY" --ref "$branch"
 
-      - name: Fast-forward v<major> to the release
+      - name: Fast-forward release to the new tag
         if: steps.rp.outputs.release_created == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -57,8 +58,8 @@ jobs:
           SHA: ${{ steps.rp.outputs.sha }}
         run: |
           set -euo pipefail
-          [[ "$TAG" =~ ^v([0-9]+)\.[0-9]+\.[0-9]+$ ]] || { echo "::error::unexpected tag $TAG"; exit 1; }
-          branch="v${BASH_REMATCH[1]}"
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::unexpected tag $TAG"; exit 1; }
+          branch=release
           # The tag must name the commit release-please reported.
           tagged="$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)"
           [ "$tagged" = "$SHA" ] || { echo "::error::$TAG is $tagged, not $SHA"; exit 1; }

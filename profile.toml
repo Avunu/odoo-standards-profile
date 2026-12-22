@@ -1,6 +1,6 @@
 # Avunu's Odoo standards profile for odoo-nix (https://github.com/Avunu/odoo-nix).
 #
-# Repositories select it with `profile = "github:Avunu/odoo-standards-profile/v2"` in their
+# Repositories select it with `profile = "github:Avunu/odoo-standards-profile/release"` in their
 # [tool.odoo-nix] table: an addon repository in nix/pyproject.toml (addons mode), a project in
 # its root pyproject.toml. The format is odoo-nix's profile schema 1 (odoo-nix
 # docs/standards/profiles.md and modules.md; the modules are odoo-nix-tools' registry). It

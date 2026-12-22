@@ -78,7 +78,7 @@ In `nix/pyproject.toml`:
 ```toml
 [tool.odoo-nix]
 schema = 1
-profile = "github:Avunu/odoo-standards-profile/v2"
+profile = "github:Avunu/odoo-standards-profile/release"
 ```
 
 odoo-nix works out the shape, the series (from `.odoo-series`) and the addons; the profile
@@ -115,7 +115,7 @@ private repository:
 ```toml
 [tool.odoo-nix]
 schema = 1
-profile = "github:Avunu/odoo-standards-profile/v2"
+profile = "github:Avunu/odoo-standards-profile/release"
 integration-branch = "master"
 
 [tool.odoo-nix.org]
@@ -181,22 +181,27 @@ nix flake update standards-profile && nix run --no-pure-eval .#odoo-init -- --sy
 ```
 
 or, for the whole fleet, `odoo-nix repo rollout --profile-to latest --all --fleet fleet.json`.
-`latest` stays within each repository's major. Moving from `/v1` to `/v2` is
-`--profile-to github:Avunu/odoo-standards-profile/v2`, and each repository's PR must also fix
-or `# odools: noqa` its odoo-ls findings, or its test gate fails.
+`latest` moves the lock to the newest commit of the branch the repository names.
+
+**From `/v1` or `/v2`.** Those per-major branches no longer move: `v1` stays at 1.3.0 and `v2`
+at 2.0.0, so `latest` finds nothing new there. Move a repository once with
+`--profile-to github:Avunu/odoo-standards-profile/release`. Coming from `/v1`,
+its PR must also fix or `# odools: noqa` its odoo-ls findings (2.0.0), or its test gate fails.
 
 ## Releases
 
 Releases are cut by release-please from conventional commits on `main`: tags `vX.Y.Z`, and a
-moving branch `v<major>` that the release workflow fast-forwards to each new tag (`v2` since
-2.0.0). Repositories lock it, so it only ever points at a release. The first release is 1.0.0.
+single moving branch, `release`, that the release workflow fast-forwards to each new tag,
+whatever its major. Repositories name `release`, so it only ever points at a release. What keeps
+a repository off a release it is not ready for is its `flake.lock`, which moves only in a
+reviewed PR, not the branch name.
 
 Versioning follows odoo-nix's rules for org profiles:
 
 - **MAJOR**: a change that makes `odoo-nix profile validate` or a repository's
   `odoo-init --check` or CI's gates fail without an edit in that repository (a module turned
   on that needs configuration or new code, a stricter value; 2.0.0's `ide.odoo-ls`).
-  Repositories move by editing `/v1` to `/v2`.
+  It ships on `release` like any other; the repository's rollout PR carries the edit.
 - **MINOR**: modules turned on or parameters changed that `--sync` applies by itself.
 - **PATCH**: organisation value fixes (a URL, an e-mail address).
 
@@ -231,26 +236,26 @@ profile whose range excludes the running odoo-nix.
    `nix run --no-pure-eval .#odoo-init -- --sync --profile-path ../odoo-standards-profile`
    in that repository's checkout (and don't commit the result). `--profile-path` changes
    only where the profile is read from: the first sync still locks the `standards-profile`
-   input from `github:Avunu/odoo-standards-profile/v2`, which fails (exit 3, a 404) until
+   input from `github:Avunu/odoo-standards-profile/release`, which fails (exit 3, a 404) until
    this repository is published. Lock it from the local clone by hand first, then put the
    node's `original` back to the GitHub URL, so the sync finds the lock it expects:
 
    ```sh
    # writes the table and the flake.nix inputs block, then exits 3 at the lock; a checkout
    # that has not opted in has no .#odoo-init of its own, so this uses odoo-nix's
-   nix run github:Avunu/odoo-nix#odoo-init -- --standards github:Avunu/odoo-standards-profile/v2 \
+   nix run github:Avunu/odoo-nix#odoo-init -- --standards github:Avunu/odoo-standards-profile/release \
      --profile-path ../odoo-standards-profile
    nix flake lock --override-input standards-profile \
      "git+file://$(realpath ../odoo-standards-profile)"
    node='.nodes[.nodes.root.inputs["standards-profile"]].original'
-   jq "$node = {type: \"github\", owner: \"Avunu\", repo: \"odoo-standards-profile\", ref: \"v2\"}" \
+   jq "$node = {type: \"github\", owner: \"Avunu\", repo: \"odoo-standards-profile\", ref: \"release\"}" \
      flake.lock > flake.lock.new && mv flake.lock.new flake.lock
    nix run --no-pure-eval .#odoo-init -- --sync --profile-path ../odoo-standards-profile
    ```
 
    The lock takes the clone's committed `HEAD`; `--profile-path` reads the working tree. A
    checkout already opted in to another profile refuses `--standards` (exit 2): set
-   `profile = "github:Avunu/odoo-standards-profile/v2"` in its table instead and start at
+   `profile = "github:Avunu/odoo-standards-profile/release"` in its table instead and start at
    the `nix flake lock` line.
 3. Open a PR with a conventional-commit title (`feat:`, `fix:`, `chore:` …). The `validate`
    check must pass.
@@ -263,8 +268,8 @@ This repository is a draft until these are done, in this order:
    need no fetch token), push `main`, and have an admin run
    `odoo-nix repo apply --policy-dir repo-policy Avunu/odoo-standards-profile` (with
    `--dry-run` first to see the changes). That
-   requires a PR and the `validate` check on `main`, lets only GitHub Actions move `v*`
-   branches, and protects `v*` tags. Until then, the release workflow needs the setting
+   requires a PR and the `validate` check on `main`, lets only GitHub Actions move
+   `release`, and protects `v*` tags. Until then, the release workflow needs the setting
    "Allow GitHub Actions to create and approve pull requests" (Settings → Actions → General).
 2. **The self-hosted runners.** Give `Avunu/odoo-standards-profile` access to the org's
    self-hosted `["self-hosted", "nixos"]` runner group (Organization settings → Actions →
@@ -277,9 +282,9 @@ This repository is a draft until these are done, in this order:
    fleet entry's `documentation` becomes that repository's homepage through
    `odoo-nix repo apply`, so run no `repo apply --all --fleet fleet.json` before they are
    live, or the fleet's public repositories get a broken homepage.
-4. **The `v1` branch.** Merge the first release PR: release-please tags `v1.0.0` and the
-   release workflow creates `v1` at it. Only then can repositories select
-   `github:Avunu/odoo-standards-profile/v1`.
+4. **The `release` branch.** Merge a release PR: release-please tags `vX.Y.Z` and the
+   release workflow creates `release` at it. Only then can repositories select
+   `github:Avunu/odoo-standards-profile/release`.
 5. **The fleet audit** (optional, after the tag): add the caller below.
 
 `Avunu/odoo-studio` and `Avunu/odoo-carbon-ui` join `fleet.json` once they are public.

@@ -1,7 +1,7 @@
 {
   "profile": {
     "name": "avunu",
-    "source": "github:Avunu/odoo-standards-profile/v2",
+    "source": "github:Avunu/odoo-standards-profile/release",
     "rev": ""
   },
   "modules": {
@@ -185,7 +185,7 @@
         "module": "releases"
       }
     ],
-    "profile": "github:Avunu/odoo-standards-profile/v2",
+    "profile": "github:Avunu/odoo-standards-profile/release",
     "schema": 1,
     "extra-files": [],
     "retire-keep": [],
