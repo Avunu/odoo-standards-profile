@@ -50,7 +50,7 @@ The profile format, the modules and the merge order are documented in odoo-nix's
 | `addon-manifest` | no author, OCA's licences, no website | author `Avunu LLC`, licences `AGPL-3` and `LGPL-3`, website `https://github.com/{repo}` |
 | `ide` | off | on: VS Code with Odoo LS, ruff and prettier; Pylance and ty off. `agents`: `AGENTS.md`, `CLAUDE.md` and Claude Code's hooks, so an agent's commits and pushes run the same checks. `odoo-ls`: the test gate fails on Odoo LS errors and warnings in the addons; `# odools: noqa: <code>` keeps a deliberate one |
 | `commits` | off | on: conventional commits scoped by addon, plus `ci`, `deps`, `docs`, `main`, `release`, `tests`; no stacked pull requests |
-| `releases` | off | on, `series` (below) |
+| `releases` | off | on, `series` (below); a project that releases sets `branching = "production"` itself |
 | `packaging` | off | on: a whool `pyproject.toml` per addon |
 | `dependabot` | auto-merge by odoo-nix's decision table | auto-merge every Dependabot PR once its checks pass (`all`), and keep them up to date (`update-branches`) |
 | `ci` | `ubuntu-latest`, no App | `["self-hosted", "nixos"]`; the "Avunu CI" App: variable `AVUNU_CI_APP_ID` (its client ID), secret `AVUNU_CI_PRIVATE_KEY` |
@@ -152,6 +152,18 @@ enable = false                                   # whool packaging is for addon 
 addon = "example_demo_data"
 reason = "seeds an empty database"
 ```
+
+A project that does release (one version for all its custom addons, each release written to a
+`production` branch the servers follow) keeps `releases` on and says how, in its own table:
+
+```toml
+[tool.odoo-nix.releases]
+branching = "production"                         # a project only; the profile's `series` is for addon repositories
+leave-out = ["example_demo_data"]                # addons that stay on main
+build = { example_app = "." }                    # a front end built into production
+```
+
+See [odoo-nix's production releases docs](https://docs.avunu.net/odoo-nix/docs/standards/production-releases/).
 
 Every key above is in odoo-nix's schema; `odoo-nix profile show --explain` in the checkout
 says which layer set each value. Such repositories are not listed in `fleet.json`, which is

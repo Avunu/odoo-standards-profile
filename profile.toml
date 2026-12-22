@@ -79,8 +79,11 @@ enable = true
 # keeps one release PR open per series with each changed addon's next version (from the
 # conventional commits that touch it: `!` -> x, feat -> y, fix/perf -> z, other types none) and
 # its CHANGELOG.md; merging it tags each addon `<addon>-<series>.x.y.z` and publishes a GitHub
-# release carrying the addon's zip (unpack into an addons path) and wheel. Addon repositories
-# only: projects turn releases off.
+# release carrying the addon's zip (unpack into an addons path) and wheel. This is the addon
+# repositories' flow. A project has no series branches, so under `series` it renders no release
+# flow (a project that sets nothing is not released); one that releases says so in its own
+# table: `branching = "production"`, release-please on its integration branch and each release
+# written to a `production` branch (odoo-nix docs/standards/production-releases.md).
 branching = "series"
 version-scheme = "odoo-series"              # <series>.x.y.z per addon
 
