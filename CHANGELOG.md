@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/Avunu/odoo-standards-profile/compare/v2.0.0...v2.1.0) (2026-12-22)
+
+
+### Features
+
+* **release:** ship from a single release branch ([#29](https://github.com/Avunu/odoo-standards-profile/issues/29)) ([1da0af3](https://github.com/Avunu/odoo-standards-profile/commit/1da0af38a8318d0a2dd0bd567fe122b6b3e27653))
+
 ## [2.0.0](https://github.com/Avunu/odoo-standards-profile/compare/v1.3.0...v2.0.0) (2026-12-09)
 
 
