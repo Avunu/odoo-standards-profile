@@ -1,7 +1,7 @@
 name: Dependabot auto-merge
 
 # This repository's own Dependabot pull requests (the odoo-nix pin and the actions' SHAs),
-# through python-devops-nix's reusable workflows, as odoo-nix's own
+# through nix-devops's reusable workflows, as odoo-nix's own
 # dependabot-auto-merge.yml handles its:
 #
 #   auto-merge       every one gets auto-merge (squash): GitHub merges it once `validate`, the
@@ -20,9 +20,9 @@ name: Dependabot auto-merge
 # updated branch starts its own validate run. Without it, GITHUB_TOKEN: the merge raises no
 # push, and validate.yml is dispatched on each updated branch.
 #
-# Both reusable workflows are pinned to python-devops-nix v1.2.1. Dependabot does not move
-# these pins (its github-actions entry ignores Avunu/python-devops-nix/*): they move by hand,
-# together with the org's other python-devops-nix pins, since these workflows are never run
+# Both reusable workflows are pinned to nix-devops v1.24.0. Dependabot does not move
+# these pins (its github-actions entry ignores Avunu/nix-devops/*): they move by hand,
+# together with the org's other nix-devops pins, since these workflows are never run
 # by `validate` and every Dependabot PR here auto-merges once `validate` passes.
 #
 # The reusable jobs run on the org's self-hosted ["self-hosted", "nixos"] runners for any PR
@@ -45,7 +45,7 @@ jobs:
     permissions:
       contents: write # gh pr merge --auto
       pull-requests: write # gh pr merge --auto
-    uses: Avunu/python-devops-nix/.github/workflows/dependabot-auto-merge.yml@cd817f60afd8b207ef3a36586423fcd59cce204d # v1.2.1
+    uses: Avunu/nix-devops/.github/workflows/dependabot-auto-merge.yml@bb1decd64bf49e7ea99f5c1df24d27b223ef7b91 # nix-devops v1.24.0
     # A Dependabot run sees only Dependabot secrets: the App's ID may be one too.
     secrets:
       APP_ID: ${{ vars.AVUNU_CI_APP_ID || secrets.AVUNU_CI_APP_ID }}
@@ -57,7 +57,7 @@ jobs:
       contents: write # update-branch without the App
       pull-requests: write # update-branch
       actions: write # without the App, dispatch validate.yml on the new head
-    uses: Avunu/python-devops-nix/.github/workflows/dependabot-update-branches.yml@cd817f60afd8b207ef3a36586423fcd59cce204d # v1.2.1
+    uses: Avunu/nix-devops/.github/workflows/dependabot-update-branches.yml@bb1decd64bf49e7ea99f5c1df24d27b223ef7b91 # nix-devops v1.24.0
     with:
       dispatch: validate.yml
     secrets:
