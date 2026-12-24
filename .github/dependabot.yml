@@ -22,10 +22,11 @@ updates:
     ignore:
       - dependency-name: odoo-nix
         update-types: ["version-update:semver-major"]
-      # The pin is requires-odoo-nix's floor. Dependabot once proposed v2.8.0 -> v2.2.0 (#7)
-      # as an update, which removed the odoo-nix package the checks build.
+      # requires-odoo-nix's floor (scripts/check.sh compares them). While the pinned release
+      # is younger than the cooldown, Dependabot proposes the newest one that is older than
+      # it: v2.8.0 -> v2.2.0 (#7), v3.8.0 -> v3.4.0 (#35).
       - dependency-name: odoo-nix
-        versions: ["< 2.8.0"]
+        versions: ["< 3.8.0"]
 
   - package-ecosystem: github-actions
     directory: /

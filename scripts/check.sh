@@ -15,6 +15,9 @@
 #      file before it clones anything; git is given no network transport here), then the
 #      rules odoo-nix doesn't know (scripts/check_fleet.py).
 #
+# Before those, that .github/dependabot.yml ignores odoo-nix releases below profile.toml's
+# requires-odoo-nix.
+#
 # The [tool.odoo-nix] table is in pyproject.toml in a project and in nix/pyproject.toml in an
 # addon repository. Both snapshots are committed, so both fixtures are required; an engine that
 # reports the addons fixture as not opted in fails here (ODOO_NIX_SKIP_ADDONS=1 skips it on
@@ -98,6 +101,15 @@ for dir in templates assets; do
     cp -r "$dir" "$profile/$dir"
   fi
 done
+
+echo "== the odoo-nix floor"
+# requires-odoo-nix's lower bound, and the oldest version Dependabot may propose.
+floor="$(sed -nE 's/^requires-odoo-nix = ">=([0-9.]+),.*/\1/p' profile.toml)"
+if [ -z "$floor" ] || ! grep -qF "versions: [\"< $floor.0\"]" .github/dependabot.yml; then
+  echo "error: .github/dependabot.yml must ignore odoo-nix \"< $floor.0\", requires-odoo-nix's floor in profile.toml: Dependabot proposes older releases as updates" >&2
+  exit 1
+fi
+echo "Dependabot proposes nothing below $floor.0"
 
 echo "== profile validate"
 "${odoo_nix[@]}" profile validate "$profile/profile.toml" --templates "$profile/templates"
