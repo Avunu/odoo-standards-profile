@@ -8,7 +8,7 @@ conventional commits, the release flow, CI callers, Dependabot, repository polic
 addon icons. A repository opts in with a `[tool.odoo-nix]` table, and a **profile** decides
 which of those modules are on and with which values. odoo-nix ships two vendor-neutral
 built-in profiles, `minimal` and `recommended`. This repository is Avunu's org profile, layered
-on top of the frozen `recommended@2.3` snapshot. It holds Avunu's organisation values
+on top of `recommended`. It holds Avunu's organisation values
 (publisher, contact, licence, URLs, the addon manifest policy) and every switch the Avunu
 fleet relies on.
 
@@ -32,25 +32,26 @@ The profile format, the modules and the merge order are documented in odoo-nix's
 
 | Path | What it is |
 | --- | --- |
-| [`profile.toml`](profile.toml) | The profile. It extends odoo-nix's frozen `recommended@2.3` snapshot and sets Avunu's values and every switch the fleet relies on, so an odoo-nix release that changes `recommended` can't move an Avunu repository. |
-| [`fleet.json`](fleet.json) | The Avunu fleet: the public addon repositories that `odoo-nix repo apply\|audit\|rollout\|targets --all --fleet fleet.json` iterate, each with its shape, its `branches` (`["18.0"]`: its series branches, each its own integration branch), whether it is private and its documentation URL (the repository homepage `repo apply` sets; not published yet, see [Before the first release](#before-the-first-release)). Client deployments are never listed here. |
+| [`profile.toml`](profile.toml) | The profile. It extends odoo-nix's `recommended` and sets Avunu's values and every switch the fleet relies on. The snapshots below show it when an odoo-nix release changes `recommended`. |
+| [`fleet.json`](fleet.json) | The Avunu fleet: the public addon repositories that `odoo-nix repo apply\|audit\|rollout\|targets --all --fleet fleet.json` iterate, each with its shape, its `branches` (such as `["18.0", "19.0"]`: its series branches, each its own integration branch), whether it is private and its documentation URL (the repository homepage `repo apply` sets; not published yet, see [Before the first release](#before-the-first-release)). Client deployments are never listed here. |
 | [`resolved.project.snapshot.json`](resolved.project.snapshot.json) | The resolved configuration (`odoo-nix profile show --format json`) of odoo-nix's `standards-project` fixture under this profile. CI compares against it, so any change to a resolved value, from this repository or from odoo-nix, is a reviewed diff. Against the newest allowed odoo-nix release, CI accepts options that release adds beyond the pinned one, and fails on any value that moves or any new module that is on. |
 | [`resolved.addons.snapshot.json`](resolved.addons.snapshot.json) | The same for the `standards-addons` fixture: odoo-nix derives part of the configuration from the shape, so each shape has its own snapshot. |
 | [`scripts/check.sh`](scripts/check.sh) | The checks CI runs: `odoo-nix profile validate`; for each fixture, the snapshot comparison (with [`scripts/compare_snapshot.py`](scripts/compare_snapshot.py) for the newest release) and an offline `odoo-nix sync --write` then `--check` with this profile; then `fleet.json`, against odoo-nix's fleet schema and the rules in [`scripts/check_fleet.py`](scripts/check_fleet.py). |
-| [`flake.nix`](flake.nix) | Pins the odoo-nix the checks run against (the tag of `requires-odoo-nix`'s lower bound, `v3.3.0`), locked in `flake.lock`. Dependabot moves it within the major. |
+| [`flake.nix`](flake.nix) | Pins the odoo-nix the checks run against (the tag of `requires-odoo-nix`'s lower bound, `v3.8.0`), locked in `flake.lock`. Dependabot moves it within the major. |
 | [`repo-policy/`](repo-policy) | This repository's own settings and rulesets, for `odoo-nix repo apply --policy-dir repo-policy Avunu/odoo-standards-profile` (`--dry-run` first shows the changes). |
 | `assets/icons/` | Each fleet repository's icon, which all of its addons share: `<repo>.png` (256 px, committed in each addon as `static/description/icon.png`), `<repo>.svg` (the same tile, committed as `static/description/icon.svg`) and `<repo>-symbolic.svg` (the 32 px glyph in `currentColor` both are drawn from). A repository sets `src-icon = "assets/icons/<repo>.png"` in `[tool.odoo-nix.icons]`, and `odoo-nix check icons --fix` then runs `oca-gen-addon-icon --src-icon=<profile>/assets/icons/<repo>.png` for each addon without a `static/description/icon.png`. |
 | `templates/` | Template overrides that odoo-nix reads from the profile directory (`<profile>/templates/`), so they travel with each profile release. None yet: every managed file comes from odoo-nix's own templates. Only overridable templates and `[[extra-files]]` templates may live there, which is why the icons are under `assets/`. |
 
 ## What it sets on top of `recommended`
 
-| Module or table | `recommended@2.3` | This profile |
+| Module or table | `recommended` | This profile |
 | --- | --- | --- |
 | `[org]` | empty | Avunu LLC, `mail@avu.nu`, licence `AGPL-3`, owner `Avunu`, `https://docs.avunu.net/{repo_name}/`, `https://docs.avunu.net/odoo-nix/docs/standards/` |
 | `addon-manifest` | no author, OCA's licences, no website | author `Avunu LLC`, licences `AGPL-3` and `LGPL-3`, website `https://github.com/{repo}` |
 | `ide` | off | on: VS Code with Odoo LS, ruff and prettier; Pylance and ty off. `agents`: `AGENTS.md`, `CLAUDE.md` and Claude Code's hooks, so an agent's commits and pushes run the same checks. `odoo-ls`: the test gate fails on Odoo LS errors and warnings in the addons; `# odools: noqa: <code>` keeps a deliberate one |
 | `commits` | off | on: conventional commits scoped by addon, plus `ci`, `deps`, `docs`, `main`, `release`, `tests`; no stacked pull requests |
-| `releases` | off | on, `series` (below); a project that releases sets `branching = "production"` itself |
+| `releases` | off | on, `series` with a release branch per series (below); a project that releases sets `branching = "production"` itself |
+| `ports` | off | on: a pull request merged on one series is carried to the next one (below) |
 | `packaging` | off | on: a whool `pyproject.toml` per addon |
 | `dependabot` | auto-merge by odoo-nix's decision table | auto-merge every Dependabot PR once its checks pass (`all`), and keep them up to date (`update-branches`) |
 | `ci` | `ubuntu-latest`, no App | `["self-hosted", "nixos"]`; the "Avunu CI" App: variable `AVUNU_CI_APP_ID` (its client ID), secret `AVUNU_CI_PRIVATE_KEY` |
@@ -60,8 +61,8 @@ The profile format, the modules and the merge order are documented in odoo-nix's
 | `[[retire]]` | none | `.github/workflows/mirror.yml`, the addon repositories' stopgap release flow |
 
 Everything else (the dev shell, editorconfig, ruff and pylint-odoo with OCA's per-series rules,
-js-xml, tests with coverage, workflow, shell and Nix lint, hygiene) is `recommended`'s, frozen
-with it. `resolved.project.snapshot.json` lists every resolved value.
+js-xml, tests with coverage, workflow, shell and Nix lint, hygiene) is `recommended`'s.
+`resolved.project.snapshot.json` lists every resolved value.
 
 ## How a repository uses it
 
@@ -86,16 +87,31 @@ supplies everything else.
 
 **Release flow (`series`).** Each series branch (`18.0`, and `19.0` once there is one) is its
 own integration branch: pull requests go to the series they are for, so series are developed in
-parallel. A release is a tag, not a branch. After each merge, release-please (with the CI App's
+parallel. After each merge, release-please (with the CI App's
 token) keeps one release PR open on that series, `chore(release): release 18.0`, carrying each
 changed addon's next version (from the conventional commits that touch it: `!` → major,
 `feat` → minor, `fix`/`perf` → patch, other types none) and its `CHANGELOG.md`; odoo-nix writes
 the versions into the manifests on the PR's branch. Merging the release PR tags each changed
 addon `<addon>-<series>.x.y.z` (`web_theme_carbon-18.0.1.0.2`) and publishes its GitHub release
 with the addon's zip (unpack it into an addons path, then install or `-u` it) and its wheel.
+Then `18.0-release` moves to the release. Projects follow that branch, never `18.0`, so an
+addon's code, version and migration reach them together. Migration scripts go in
+`migrations/next/`, and the release PR names the folder; pr-policy refuses a folder named by hand.
 An addon without a release yet gets one for the version it has when the flow first runs. See
 [odoo-nix's versioning docs](https://docs.avunu.net/odoo-nix/docs/standards/versioning/) for
 the details. The first sync deletes `.github/workflows/mirror.yml`, which an older flow used.
+
+**Ports.** A change is made on the oldest series that needs it. Once merged, it is carried to the
+next series as a pull request of its own, which merges by itself when it is clean and green; one
+that needs a hand is labelled `port-needs-work`. Each series branch names its next one in
+`nix/pyproject.toml`, and the newest names none:
+
+```toml
+[tool.odoo-nix.ports]
+to = ["19.0"]
+```
+
+See [odoo-nix's ports docs](https://docs.avunu.net/odoo-nix/docs/standards/ports/).
 
 A repository that differs from the fleet sets the difference in its own table; tables merge
 key by key over the profile, for example an addon kept out of the test run:

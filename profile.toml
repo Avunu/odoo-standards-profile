@@ -4,23 +4,18 @@
 # [tool.odoo-nix] table: an addon repository in nix/pyproject.toml (addons mode), a project in
 # its root pyproject.toml. The format is odoo-nix's profile schema 1 (odoo-nix
 # docs/standards/profiles.md and modules.md; the modules are odoo-nix-tools' registry). It
-# sets Avunu's organisation values and every switch the fleet relies on, so an odoo-nix
-# release that changes `recommended` can't move an Avunu repository: the frozen
-# `recommended@2.3` it extends never changes, and resolved.project.snapshot.json (with
-# resolved.addons.snapshot.json, once odoo-nix-tools reads nix/pyproject.toml) records every
-# value odoo-nix resolves from it, which the validate workflow compares on every change.
+# sets Avunu's organisation values and every switch the fleet relies on. resolved.project.
+# snapshot.json and resolved.addons.snapshot.json record every value odoo-nix resolves from it,
+# and the validate workflow compares them on every change, so an odoo-nix release that changes
+# `recommended` shows here before it reaches a repository.
 
 schema = 1
 name = "avunu"
 description = "Avunu's Odoo standards: OCA rules with locked tools, conventional commits scoped by addon, series branches with per-addon release-please releases (tags, zips and wheels), auto-merged Dependabot, repo policy, READMEs and icons."
-# 2.3 is the first odoo-nix minor that ships the standards engine (odoo-nix-tools) and the
-# frozen `recommended@2.3`; 2.4 the series release flow this profile uses; 2.8 `ide.agents`;
-# 3.3 `ide.odoo-ls`.
-# The lower bound's release tag is also the pin in flake.nix. 3.x is allowed: odoo-nix 3.0
-# changed its reusable CI workflows only, not the profile schema or `recommended@2.3`, and the
-# range spans both majors so repositories can take 3.0 one at a time.
-extends = "recommended@2.3"
-requires-odoo-nix = ">=3.3,<4"
+# The lower bound's release tag is also the pin in flake.nix. 3.8 is the first odoo-nix with
+# `ports`; 3.7 has `releases.release-branch`.
+extends = "recommended"
+requires-odoo-nix = ">=3.8,<4"
 
 [org]
 publisher = "Avunu LLC"
@@ -85,7 +80,18 @@ enable = true
 # table: `branching = "production"`, release-please on its integration branch and each release
 # written to a `production` branch (odoo-nix docs/standards/production-releases.md).
 branching = "series"
+# Projects follow `<series>-release` (18.0-release), which only a release moves: the code, the
+# addon's version and its migration then arrive together (odoo-nix docs/standards/versioning.md,
+# "The release branch").
+release-branch = true
 version-scheme = "odoo-series"              # <series>.x.y.z per addon
+
+# A pull request merged on one series is carried to the next as a pull request of its own, and
+# merges by itself when it is clean and green (odoo-nix docs/standards/ports.md). Each series
+# branch names its own next one in its nix/pyproject.toml: [tool.odoo-nix.ports] to = ["19.0"].
+# Without `to`, only a `port <branch>` label ports anything.
+[ports]
+enable = true
 
 [packaging]
 enable = true                               # a whool pyproject.toml per addon (addon repositories only), so projects consume them as uv sources
