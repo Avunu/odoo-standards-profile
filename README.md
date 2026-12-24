@@ -237,11 +237,11 @@ profile whose range excludes the running odoo-nix.
    `ODOO_NIX` (a command, split on spaces) and `ODOO_NIX_SRC` (a source tree with
    `tests/fixtures/`) point the checks at another odoo-nix, for example a local checkout.
    Until the pinned release exists, that is the only way to run them, for example with an
-   odoo-nix checkout at `../odoo-nix` and python-devops-nix's standards core at
-   `../python-devops-nix`:
+   odoo-nix checkout at `../odoo-nix` and nix-devops's standards core at
+   `../nix-devops`:
 
    ```sh
-   nix build ../odoo-nix#odoo-nix --override-input python-devops-nix path:../python-devops-nix \
+   nix build ../odoo-nix#odoo-nix --override-input nix-devops path:../nix-devops \
      --out-link /tmp/odoo-nix-dev
    ODOO_NIX=/tmp/odoo-nix-dev/bin/odoo-nix ODOO_NIX_SRC=../odoo-nix scripts/check.sh
    ```
@@ -289,7 +289,7 @@ This repository is a draft until these are done, in this order:
    "Allow GitHub Actions to create and approve pull requests" (Settings → Actions → General).
 2. **The self-hosted runners.** Give `Avunu/odoo-standards-profile` access to the org's
    self-hosted `["self-hosted", "nixos"]` runner group (Organization settings → Actions →
-   Runner groups). `dependabot-auto-merge.yml`'s python-devops-nix reusable workflows run
+   Runner groups). `dependabot-auto-merge.yml`'s nix-devops reusable workflows run
    there for every pull request that is not from a fork, Dependabot's included, and on push
    and schedule; without access those jobs queue and never start.
 3. **The documentation pages.** Publish `https://docs.avunu.net/<repo>/` for each repository
