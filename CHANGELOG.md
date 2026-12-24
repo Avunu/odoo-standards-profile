@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.0.0](https://github.com/Avunu/odoo-standards-profile/compare/v2.1.0...v3.0.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* Needs odoo-nix 3.8. pr-policy refuses a new migration folder named for a version: put scripts in migrations/next/, and the release pull request names it. Each series branch names its next one in its own [tool.odoo-nix.ports] table.
+
+### Features
+
+* release branches and ports between series ([#31](https://github.com/Avunu/odoo-standards-profile/issues/31)) ([2606a92](https://github.com/Avunu/odoo-standards-profile/commit/2606a92f942d0eccbca18bbe142fed840a8bcda3))
+
+
+### Bug Fixes
+
+* pin odoo-nix v3.8.0 again, and hold Dependabot to the floor ([#37](https://github.com/Avunu/odoo-standards-profile/issues/37)) ([b2e180c](https://github.com/Avunu/odoo-standards-profile/commit/b2e180ca8676dee4974eaf17e6cbb64c033c50c1))
+
 ## [2.1.0](https://github.com/Avunu/odoo-standards-profile/compare/v2.0.0...v2.1.0) (2026-12-22)
 
 
