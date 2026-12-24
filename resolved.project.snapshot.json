@@ -23,6 +23,7 @@
     "dependabot": true,
     "ci": true,
     "repo-policy": true,
+    "ports": true,
     "readme": true,
     "icons": true
   },
@@ -80,7 +81,11 @@
       "enable": true,
       "initial-floor": 0,
       "goal": 80,
-      "checklog": true
+      "checklog": true,
+      "e2e-suite": "",
+      "e2e-modules": [],
+      "e2e-include": [],
+      "e2e-dev-mode": ""
     },
     "workflow-lint": {
       "enable": true
@@ -116,8 +121,10 @@
       "enable": true,
       "branching": "series",
       "version-scheme": "odoo-series",
+      "release-branch": true,
       "tag-prefix": "v",
-      "build": {}
+      "build": {},
+      "leave-out": []
     },
     "packaging": {
       "enable": true
@@ -149,6 +156,11 @@
       "submodule-app": {
         "app-id": "",
         "private-key": ""
+      },
+      "nix-cache": {
+        "audience": "",
+        "key": "",
+        "url": ""
       }
     },
     "repo-policy": {
@@ -176,6 +188,21 @@
       "min-size": 128,
       "max-bytes": 102400,
       "src-icon": "assets/addon-icon.png"
+    },
+    "ports": {
+      "enable": true,
+      "to": [],
+      "types": [
+        "feat",
+        "fix",
+        "perf",
+        "refactor",
+        "revert",
+        "docs",
+        "test"
+      ],
+      "breaking": true,
+      "auto-merge": true
     },
     "retire": [
       {
