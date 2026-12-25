@@ -12,7 +12,9 @@ name: release
 # dispatches validate.yml on its branch; the `validate` check then appears on the PR.
 #
 # Repository settings this needs (repo-policy/repo-settings.json): Actions may create pull
-# requests, and the release ruleset lets only GitHub Actions (integration 15368) move `release`.
+# requests, and the release ruleset lets only the Avunu CI App (integration 5543811) move
+# `release`: GitHub does not accept its own Actions as a ruleset's bypass actor. The App's token
+# is made only for a release, and does nothing but that move.
 
 on:
   push:
@@ -31,7 +33,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       actions: write # dispatch validate.yml on the release PR
-      contents: write # tags, releases and the release branch's fast-forward
+      contents: write # tags and releases
       pull-requests: write # the release PR
     steps:
       - uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
@@ -50,10 +52,20 @@ jobs:
           branch="$(jq -r '.headBranchName' <<< "$PR")"
           gh workflow run validate.yml --repo "$GITHUB_REPOSITORY" --ref "$branch"
 
+      - name: Avunu CI App token for the release branch
+        if: steps.rp.outputs.release_created == 'true'
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.AVUNU_CI_APP_ID }}
+          private-key: ${{ secrets.AVUNU_CI_PRIVATE_KEY }}
+          permission-contents: write
+          permission-workflows: write # a release may carry .github/workflows
+
       - name: Fast-forward release to the new tag
         if: steps.rp.outputs.release_created == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app.outputs.token }}
           TAG: ${{ steps.rp.outputs.tag_name }}
           SHA: ${{ steps.rp.outputs.sha }}
         run: |

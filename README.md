@@ -284,7 +284,7 @@ This repository is a draft until these are done, in this order:
    need no fetch token), push `main`, and have an admin run
    `odoo-nix repo apply --policy-dir repo-policy Avunu/odoo-standards-profile` (with
    `--dry-run` first to see the changes). That
-   requires a PR and the `validate` check on `main`, lets only GitHub Actions move
+   requires a PR and the `validate` check on `main`, lets only the Avunu CI App move
    `release`, and protects `v*` tags. Until then, the release workflow needs the setting
    "Allow GitHub Actions to create and approve pull requests" (Settings → Actions → General).
 2. **The self-hosted runners.** Give `Avunu/odoo-standards-profile` access to the org's
