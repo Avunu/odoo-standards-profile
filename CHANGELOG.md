@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.1](https://github.com/Avunu/odoo-standards-profile/compare/v3.0.0...v3.0.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* accept every odoo-nix from 3.8 on ([#40](https://github.com/Avunu/odoo-standards-profile/issues/40)) ([1c19b32](https://github.com/Avunu/odoo-standards-profile/commit/1c19b32ba6d2a1d91ff6f17638d2870bda5f6c8b))
+
 ## [3.0.0](https://github.com/Avunu/odoo-standards-profile/compare/v2.1.0...v3.0.0) (2026-12-24)
 
 
