@@ -14,8 +14,10 @@ name = "avunu"
 description = "Avunu's Odoo standards: OCA rules with locked tools, conventional commits scoped by addon, series branches with per-addon release-please releases (tags, zips and wheels), auto-merged Dependabot, repo policy, READMEs and icons."
 # The lower bound's release tag is also the pin in flake.nix. 3.8 is the first odoo-nix with
 # `ports`; 3.7 has `releases.release-branch`.
+# A floor only: odoo-nix follows one rolling channel, so its next major does not need a
+# profile release to run with this profile.
 extends = "recommended"
-requires-odoo-nix = ">=3.8,<4"
+requires-odoo-nix = ">=3.8"
 
 [org]
 publisher = "Avunu LLC"
