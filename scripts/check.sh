@@ -104,7 +104,7 @@ done
 
 echo "== the odoo-nix floor"
 # requires-odoo-nix's lower bound, and the oldest version Dependabot may propose.
-floor="$(sed -nE 's/^requires-odoo-nix = ">=([0-9.]+),.*/\1/p' profile.toml)"
+floor="$(sed -nE 's/^requires-odoo-nix = ">=([0-9.]+)[",].*/\1/p' profile.toml)"
 if [ -z "$floor" ] || ! grep -qF "versions: [\"< $floor.0\"]" .github/dependabot.yml; then
   echo "error: .github/dependabot.yml must ignore odoo-nix \"< $floor.0\", requires-odoo-nix's floor in profile.toml: Dependabot proposes older releases as updates" >&2
   exit 1
@@ -127,7 +127,7 @@ copy_fixture() {
   # profile turns on, which is every module, so they cover ours (a lock may hold more tools
   # than the profile renders).
   locks="$fixtures/standards-locks/standards-$1/example-org"
-  for f in tools/uv.lock package-lock.json; do
+  for f in tools/uv.lock package-lock.json pnpm-lock.yaml; do
     if [ -f "$locks/$f" ]; then
       mkdir -p "$(dirname "$2/$f")"
       cp "$locks/$f" "$2/$f"

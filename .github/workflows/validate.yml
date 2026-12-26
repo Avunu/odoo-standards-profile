@@ -11,7 +11,7 @@ name: validate
 #             no resolved.addons.snapshot.json is committed.
 #             The `validate` check the main ruleset requires (repo-policy/rulesets/main.json).
 #   latest    the same checks against the newest odoo-nix release the profile's
-#             requires-odoo-nix range allows (at or above its floor, below its upper bound),
+#             requires-odoo-nix range allows (at or above its floor, below its upper bound if it has one),
 #             so a release that would change any of our values fails here before
 #             `odoo-nix repo rollout` takes it to the repositories. Options that release adds,
 #             which the snapshots of the pinned odoo-nix can't have, are notices, not
@@ -89,20 +89,20 @@ jobs:
         id: release
         run: |
           set -euo pipefail
-          # requires-odoo-nix = ">=<major>.<minor>,<<max>": releases at or above the floor and
-          # below the upper bound's major, e.g. ">=2.3,<3" allows v2.3.0 up to the last v2.
+          # requires-odoo-nix = ">=<major>.<minor>" allows every release at or above the floor;
+          # an upper bound, e.g. ">=2.3,<3", stops at the last v2.
           range="$(sed -nE 's/^requires-odoo-nix = "(.*)".*/\1/p' profile.toml)"
           floor="$(sed -nE 's/^>=([0-9]+\.[0-9]+).*/\1/p' <<< "$range")"
           max="$(sed -nE 's/.*<([0-9]+)$/\1/p' <<< "$range")"
-          if [ -z "$floor" ] || [ -z "$max" ]; then
-            echo "::error::cannot read requires-odoo-nix (\"$range\") as \">=X.Y,<Z\""
+          if [ -z "$floor" ]; then
+            echo "::error::cannot read requires-odoo-nix (\"$range\") as \">=X.Y\" or \">=X.Y,<Z\""
             exit 1
           fi
           tag="$(git ls-remote --tags --refs https://github.com/Avunu/odoo-nix 'refs/tags/v*' |
             sed 's#.*refs/tags/##' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' |
             awk -F'[v.]' -v floor="$floor" -v max="$max" '
               BEGIN { split(floor, f, ".") }
-              $2 < max && ($2 > f[1] || ($2 == f[1] && $3 >= f[2]))' |
+              (max == "" || $2 + 0 < max + 0) && ($2 > f[1] || ($2 == f[1] && $3 >= f[2]))' |
             sort -V | tail -n 1 || true)"
           if [ -z "$tag" ]; then
             echo "::notice::no odoo-nix release falls in requires-odoo-nix ($range); the pinned build is checked by the validate job"
