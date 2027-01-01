@@ -17,7 +17,8 @@ description = "Avunu's Odoo standards: OCA rules with locked tools, conventional
 # A floor only: odoo-nix follows one rolling channel, so its next major does not need a
 # profile release to run with this profile.
 extends = "recommended"
-requires-odoo-nix = ">=3.8"
+# 4.3 is the first that knows ci.autofix.
+requires-odoo-nix = ">=4.3"
 
 [org]
 publisher = "Avunu LLC"
@@ -109,6 +110,9 @@ update-branches = true
 
 [ci]
 enable = true
+# The prek hooks' fixes are pushed to the pull request's branch, so a clone without
+# `prek install` still passes `ci / lint` (odoo-nix docs/standards/ci.md, "Autofix").
+autofix = true
 # The Linux jobs of odoo-nix's reusable workflows run on the fleet's self-hosted NixOS
 # runner. Pull requests from forks still run on ubuntu-latest.
 runs-on = ["self-hosted", "nixos"]

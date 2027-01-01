@@ -153,6 +153,7 @@
         "private-key": "AVUNU_CI_PRIVATE_KEY"
       },
       "schedules": {},
+      "autofix": true,
       "submodule-app": {
         "app-id": "",
         "private-key": ""
@@ -181,7 +182,9 @@
     "readme": {
       "enable": true,
       "addons-table": false,
-      "required": true
+      "required": true,
+      "title": "",
+      "tagline": ""
     },
     "icons": {
       "enable": true,
